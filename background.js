@@ -174,6 +174,20 @@ const getImage = () => {
   }
 }
 
+chrome.runtime.onInstalled.addListener(() => {
+  const ruleId = 'soundcloud-artwork'
+  const { onPageChanged, PageStateMatcher, ShowAction } = chrome.declarativeContent
+  onPageChanged.removeRules([ruleId], () => {
+    onPageChanged.addRules([{
+      id: ruleId,
+      conditions: [new PageStateMatcher({
+        pageUrl: { schemes: ['https'], hostEquals: 'soundcloud.com' },
+      })],
+      actions: [new ShowAction()],
+    }])
+  })
+})
+
 // When a browser action is clicked
 chrome.action.onClicked.addListener(() => {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
